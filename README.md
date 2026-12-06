@@ -1,6 +1,6 @@
 # Listing Doctor
 
-![tests](../../actions/workflows/tests.yml/badge.svg)
+[![tests](https://github.com/Ahsan1027/listing-doctor/actions/workflows/tests.yml/badge.svg)](https://github.com/Ahsan1027/listing-doctor/actions/workflows/tests.yml)
 
 A multi-agent assistant that reviews e-commerce product listings, built with **LangGraph** and **Claude**.
 
