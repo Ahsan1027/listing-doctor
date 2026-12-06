@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listing Doctor</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%224%22 fill=%22%233b5bdb%22/%3E%3Cpath d=%22M7 3h2v4h4v2H9v4H7V9H3V7h4z%22 fill=%22white%22/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --ink: #1c2330; --muted: #5d6778; --line: #e3e6eb;
+    --accent: #3b5bdb; --accent-ink: #ffffff; --soft: #eef2ff;
+    --high: #c92a2a; --high-bg: #fff0f0; --med: #b35c00; --med-bg: #fff4e5; --low: #2b6cb0; --low-bg: #ebf4ff;
+    --ok: #2b8a3e; --ok-bg: #ebfbee; --old-bg: #fff0f0; --new-bg: #ebfbee;
+    --radius: 10px; --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1218; --panel: #171b23; --ink: #e6e9ef; --muted: #98a2b3; --line: #2a303c;
+      --accent: #748ffc; --accent-ink: #0f1218; --soft: #1e2433;
+      --high: #ff8787; --high-bg: #2c1618; --med: #ffb366; --med-bg: #2b2014; --low: #74c0fc; --low-bg: #142233;
+      --ok: #69db7c; --ok-bg: #132619; --old-bg: #2c1618; --new-bg: #132619;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  header { display: flex; align-items: center; gap: 16px; padding: 14px 24px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 18px; margin: 0; }
+  header .sub { color: var(--muted); font-size: 13px; }
+  .pill { margin-left: auto; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--soft); color: var(--accent); white-space: nowrap; }
+  .pill.rules { background: var(--med-bg); color: var(--med); }
+  main { display: grid; grid-template-columns: 320px 1fr; gap: 20px; padding: 20px 24px; max-width: 1400px; margin: 0 auto; }
+  main > * { min-width: 0; }
+  #list-panel { align-self: start; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+  .panel h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .panel .body { padding: 16px; }
+  #listings { list-style: none; margin: 0; padding: 6px; }
+  #listings button { width: 100%; text-align: left; background: none; border: 1px solid transparent; border-radius: 8px; padding: 10px; cursor: pointer; color: inherit; font: inherit; }
+  #listings button:hover { background: var(--soft); }
+  #listings button[aria-current="true"] { background: var(--soft); border-color: var(--accent); }
+  .lid { font: 12px var(--mono); color: var(--muted); }
+  .ltitle { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lmeta { font-size: 12px; color: var(--muted); }
+  .stack { display: grid; gap: 20px; align-content: start; }
+  .empty { color: var(--muted); padding: 40px; text-align: center; }
+  .listing-title { font-size: 18px; font-weight: 600; margin: 0 0 6px; overflow-wrap: anywhere; }
+  td:nth-child(3) { overflow-wrap: anywhere; }
+  td:nth-child(1), td:nth-child(2) { white-space: nowrap; }
+  .banner code { overflow-wrap: anywhere; }
+  .facts { display: flex; gap: 16px; color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+  ul.bullets { margin: 6px 0 10px; padding-left: 20px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  button.primary, button.secondary, button.danger { font: inherit; font-weight: 600; border-radius: 8px; padding: 9px 16px; cursor: pointer; border: 1px solid var(--line); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button.secondary { background: var(--panel); color: var(--ink); }
+  button.danger { background: var(--panel); color: var(--high); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  ol.steps li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; }
+  .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: 12px; }
+  li.done .dot { background: var(--ok); border-color: var(--ok); color: var(--panel); }
+  li.running .dot { border-color: var(--accent); border-top-color: transparent; animation: spin .8s linear infinite; }
+  li.waiting .dot { border-color: var(--med); background: var(--med-bg); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { li.running .dot { animation: none; } }
+  .step-name { font-weight: 600; }
+  .step-note { color: var(--muted); font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .sev { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; }
+  .sev.high { color: var(--high); background: var(--high-bg); }
+  .sev.medium { color: var(--med); background: var(--med-bg); }
+  .sev.low { color: var(--low); background: var(--low-bg); }
+  .src { font: 12px var(--mono); color: var(--muted); }
+  .notes { margin: 12px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 13px; display: grid; gap: 4px; }
+  .change { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .change h3 { grid-column: 1 / -1; margin: 0; font-size: 14px; text-transform: capitalize; }
+  .old, .new { border-radius: 8px; padding: 10px; font-size: 14px; }
+  .old { background: var(--old-bg); }
+  .new { background: var(--new-bg); }
+  .old .tag, .new .tag { font-size: 11px; font-weight: 700; color: var(--muted); display: block; margin-bottom: 4px; text-transform: uppercase; }
+  .new input, .new textarea { width: 100%; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+  .new textarea { min-height: 80px; resize: vertical; }
+  .hint { color: var(--muted); font-size: 13px; }
+  .banner { border-radius: 8px; padding: 12px 14px; }
+  .banner.ok { background: var(--ok-bg); color: var(--ok); }
+  .banner.info { background: var(--soft); color: var(--accent); }
+  .banner.error { background: var(--high-bg); color: var(--high); }
+  code { font-family: var(--mono); font-size: 13px; }
+  [hidden] { display: none !important; }
+
+  /* Phones and small windows. Kept last so these rules win. */
+  @media (max-width: 900px) {
+    main { grid-template-columns: minmax(0, 1fr); padding: 14px; gap: 14px; }
+    #listings { max-height: 230px; overflow-y: auto; }
+    header { flex-wrap: wrap; padding: 12px 14px; }
+    .pill { margin-left: 0; }
+    .change { grid-template-columns: minmax(0, 1fr); }
+    th:nth-child(4), td:nth-child(4) { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Listing Doctor</h1>
+    <div class="sub">Multi-agent product listing review: LangGraph supervisor, MCP tools, policy RAG, human approval</div>
+  </div>
+  <span id="mode" class="pill">Loading...</span>
+</header>
+
+<main>
+  <section class="panel" id="list-panel" aria-labelledby="listings-h">
+    <h2 id="listings-h">Sample listings</h2>
+    <ul id="listings"></ul>
+  </section>
+
+  <div class="stack">
+    <section class="panel" aria-labelledby="current-h">
+      <h2 id="current-h">Listing</h2>
+      <div class="body" id="current"><div class="empty">Pick a listing on the left.</div></div>
+    </section>
+
+    <section class="panel" id="run-panel" hidden aria-labelledby="run-h">
+      <h2 id="run-h">Agents</h2>
+      <div class="body"><ol class="steps" id="steps"></ol></div>
+    </section>
+
+    <section class="panel" id="issues-panel" hidden aria-labelledby="issues-h">
+      <h2 id="issues-h">Issues found</h2>
+      <div class="body" id="issues"></div>
+    </section>
+
+    <section class="panel" id="changes-panel" hidden aria-labelledby="changes-h">
+      <h2 id="changes-h">Proposed changes</h2>
+      <div class="body" id="changes"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = (sel) => document.querySelector(sel);
+
+// Build DOM nodes. Text always goes through textContent, so model output can never inject HTML.
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v;
+    else if (k === "text") node.textContent = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v);
+  }
+  for (const c of children.flat()) if (c != null) node.append(c);
+  return node;
+}
+
+const STEP_LABELS = {
+  load_listing: ["Load listing", "MCP tools: get_listing, get_competitor_prices"],
+  supervisor: ["Supervisor", "Decides which specialist agents to run (they run in parallel)"],
+  title_agent: ["Title agent", "Length, caps, promo words, keyword stuffing"],
+  policy_agent: ["Policy agent", "Banned claims, checked against retrieved policy notes"],
+  price_agent: ["Price agent", "Compares with competitor offers"],
+  build_proposal: ["Build proposal", "Merges the agents' fixes"],
+  human_review: ["Human review", "Waits for your approval (LangGraph interrupt)"],
+};
+
+let listings = [];
+let selected = null;
+let review = null; // {threadId, proposal}
+let busy = false;
+
+async function init() {
+  const status = await (await fetch("/api/status")).json();
+  const mode = $("#mode");
+  if (status.mode === "claude") {
+    mode.textContent = `Claude: ${status.model}`;
+  } else {
+    mode.textContent = "Rules only (no API key)";
+    mode.classList.add("rules");
+    mode.title = "Set ANTHROPIC_API_KEY in .env to let Claude write the fixes";
+  }
+  listings = await (await fetch("/api/listings")).json();
+  renderList();
+}
+
+function renderList() {
+  $("#listings").replaceChildren(...listings.map((l) =>
+    el("li", {}, el("button", {
+      "aria-current": String(selected?.id === l.id),
+      onclick: () => { if (!busy) select(l); },
+    },
+      el("span", { class: "lid", text: l.id }),
+      el("span", { class: "ltitle", text: l.title }),
+      el("span", { class: "lmeta", text: `${l.category} · $${l.price.toFixed(2)}` }),
+    ))));
+}
+
+function listingCard(l, extra) {
+  return el("div", {},
+    el("p", { class: "listing-title", text: l.title }),
+    el("div", { class: "facts" },
+      el("span", { text: `ID ${l.id}` }), el("span", { text: l.category }),
+      el("span", { text: `$${Number(l.price).toFixed(2)}` })),
+    el("ul", { class: "bullets" }, l.bullets.map((b) => el("li", { text: b }))),
+    el("p", { class: "hint", text: l.description || "(no description)" }),
+    extra);
+}
+
+function select(l) {
+  selected = l;
+  review = null;
+  renderList();
+  for (const id of ["#run-panel", "#issues-panel", "#changes-panel"]) $(id).hidden = true;
+  $("#current").replaceChildren(listingCard(l,
+    el("div", { class: "actions" },
+      el("button", { class: "primary", id: "run", text: "Run review", onclick: runReview }))));
+}
+
+// ---------- Agent progress ----------
+
+let steps = [];
+function renderSteps() {
+  $("#steps").replaceChildren(...steps.map((s) => {
+    const [name, desc] = STEP_LABELS[s.node];
+    return el("li", { class: s.state },
+      el("span", { class: "dot", "aria-hidden": "true", text: s.state === "done" ? "✓" : "" }),
+      el("div", {},
+        el("div", { class: "step-name", text: name }),
+        el("div", { class: "step-note", text: s.note || desc })));
+  }));
+}
+
+function markDone(node, note) {
+  const step = steps.find((s) => s.node === node);
+  if (step) { step.state = "done"; step.note = note; }
+  if (steps.some((s) => s.state === "running")) return renderSteps();
+  const next = steps.find((s) => s.state === "pending");
+  if (next?.node.endsWith("_agent")) {
+    // The agents run in parallel, so they all start together.
+    steps.filter((s) => s.state === "pending" && s.node.endsWith("_agent")).forEach((s) => { s.state = "running"; });
+  } else if (next) {
+    next.state = next.node === "human_review" ? "waiting" : "running";
+  }
+  renderSteps();
+}
+
+function agentNote(result) {
+  const parts = [`${result.issues.length} issue${result.issues.length === 1 ? "" : "s"}`];
+  const fixes = ["title", "bullets", "description", "price"].filter((f) => result[f] != null);
+  parts.push(fixes.length ? `proposes new ${fixes.join(", ")}` : "no change");
+  if (result.used_llm) parts.push(`Claude, ${result.tokens.toLocaleString()} tokens`);
+  return parts.join(" · ");
+}
+
+async function runReview() {
+  busy = true;
+  $("#run").disabled = true;
+  $("#run").textContent = "Reviewing...";
+  for (const id of ["#issues-panel", "#changes-panel"]) $(id).hidden = true;
+  $("#run-panel").hidden = false;
+  steps = [
+    { node: "load_listing", state: "running" },
+    { node: "supervisor", state: "pending" },
+  ];
+  renderSteps();
+
+  try {
+    const res = await fetch("/api/reviews", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ listing_id: selected.id }),
+    });
+    if (!res.ok) throw new Error((await res.json()).detail || res.statusText);
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop();
+      for (const line of lines) if (line.trim()) handleEvent(JSON.parse(line));
+    }
+  } catch (err) {
+    showError(err.message);
+  } finally {
+    busy = false;
+    const run = $("#run");
+    if (run) { run.disabled = false; run.textContent = "Run review again"; }
+  }
+}
+
+function handleEvent(ev) {
+  if (ev.event === "error") return showError(ev.message);
+  if (ev.event === "node") {
+    const u = ev.update;
+    if (ev.node === "load_listing") {
+      markDone("load_listing", `Loaded through MCP · ${u.offers.length} competitor offer${u.offers.length === 1 ? "" : "s"}`);
+    } else if (ev.node === "supervisor" && u.plan) {
+      const idx = steps.findIndex((s) => s.node === "supervisor");
+      steps.splice(idx + 1, 0,
+        ...u.plan.map((a) => ({ node: `${a}_agent`, state: "pending" })),
+        { node: "build_proposal", state: "pending" },
+        { node: "human_review", state: "pending" });
+      markDone("supervisor", `Runs ${u.plan.join(" + ")}. ${u.plan_reason}`);
+    } else if (ev.node.endsWith("_agent")) {
+      markDone(ev.node, agentNote(u.results[0]));
+    } else if (ev.node === "build_proposal") {
+      const n = Object.keys(u.proposal.changes).length;
+      markDone("build_proposal", n ? `${n} field${n === 1 ? "" : "s"} to change` : "Nothing to change automatically");
+    } else if (ev.node === "human_review") {
+      markDone("human_review", "Skipped: nothing to approve");
+    }
+  }
+  if (ev.event === "done") {
+    review = { threadId: ev.thread_id, proposal: ev.state.proposal };
+    renderIssues(ev.state.proposal);
+    renderChanges(ev.state.proposal);
+  }
+}
+
+function showError(message) {
+  steps.forEach((s) => { if (s.state === "running") s.state = "pending"; });
+  renderSteps();
+  $("#changes-panel").hidden = false;
+  $("#changes").replaceChildren(el("div", { class: "banner error", text: `Something went wrong: ${message}` }));
+}
+
+// ---------- Results ----------
+
+function renderIssues(proposal) {
+  $("#issues-panel").hidden = false;
+  const body = proposal.issues.length
+    ? el("table", {},
+        el("thead", {}, el("tr", {}, ["Severity", "Field", "Problem", "Policy"].map((h) => el("th", { text: h })))),
+        el("tbody", {}, proposal.issues.map((i) => el("tr", {},
+          el("td", {}, el("span", { class: `sev ${i.severity}`, text: i.severity })),
+          el("td", { text: i.field }),
+          el("td", { text: i.message }),
+          el("td", { class: "src", text: i.policy || "" })))))
+    : el("p", { class: "hint", text: "No issues found." });
+  const notes = Object.entries(proposal.notes).map(([agent, note]) =>
+    el("li", { text: `${agent} agent: ${note}` }));
+  if (proposal.tokens) notes.push(el("li", { text: `Claude tokens used in this review: ${proposal.tokens.toLocaleString()}` }));
+  $("#issues").replaceChildren(body, ...(notes.length ? [el("ul", { class: "notes" }, notes)] : []));
+}
+
+function valueView(field, value) {
+  if (field === "bullets") return el("ul", { class: "bullets" }, value.map((b) => el("li", { text: b })));
+  if (field === "price") return el("div", { text: `$${Number(value).toFixed(2)}` });
+  return el("div", { text: value });
+}
+
+function editor(field, value) {
+  const attrs = { "data-field": field, "aria-label": `New ${field}` };
+  if (field === "price") return el("input", { ...attrs, type: "number", step: "0.01", min: "0.01", value: String(value) });
+  if (field === "title") return el("input", { ...attrs, type: "text", maxlength: "200", value });
+  const box = el("textarea", attrs);
+  box.value = field === "bullets" ? value.join("\n") : value;
+  return box;
+}
+
+const STATUS_TEXT = {
+  clean: ["ok", "No problems found. This listing looks good, so there is nothing to approve."],
+  needs_manual_fix: ["error", "Problems were found, but there is no safe automatic fix. A person needs to rewrite this listing. See the notes above."],
+};
+
+function renderChanges(proposal) {
+  $("#changes-panel").hidden = false;
+  if (proposal.status !== "waiting_for_approval") {
+    const [kind, text] = STATUS_TEXT[proposal.status];
+    $("#changes").replaceChildren(el("div", { class: `banner ${kind}`, text }));
+    return;
+  }
+  const rows = Object.entries(proposal.changes).map(([field, ch]) => el("div", { class: "change" },
+    el("h3", { text: field }),
+    el("div", { class: "old" }, el("span", { class: "tag", text: "Now" }), valueView(field, ch.old)),
+    el("div", { class: "new" }, el("span", { class: "tag", text: "Proposed (you can edit)" }), editor(field, ch.new))));
+  const left = proposal.remaining_high;
+  const warning = left.length ? el("div", { class: "banner error" },
+    el("strong", { text: `${left.length} high-severity problem${left.length === 1 ? "" : "s"} remain after these changes. ` }),
+    "Edit the fields below, or fix the rest by hand later.",
+    el("ul", {}, left.map((m) => el("li", { text: m })))) : null;
+  $("#changes").replaceChildren(...rows, ...(warning ? [warning] : []),
+    el("p", { class: "hint", text: "Nothing is saved until you approve. Bullets: one per line." }),
+    el("div", { class: "actions" },
+      el("button", { class: "primary", id: "approve", text: "Approve and save", onclick: () => decide("approve") }),
+      el("button", { class: "danger", id: "reject", text: "Reject", onclick: () => decide("reject") })));
+}
+
+function collectEdits() {
+  const edits = {};
+  for (const input of document.querySelectorAll("[data-field]")) {
+    const field = input.dataset.field;
+    const proposed = review.proposal.changes[field].new;
+    let value = input.value;
+    if (field === "price") value = Number(value);
+    if (field === "bullets") value = value.split("\n").map((b) => b.trim()).filter(Boolean);
+    if (JSON.stringify(value) !== JSON.stringify(proposed)) edits[field] = value;
+  }
+  return edits;
+}
+
+function editProblem(edits) {
+  if ("price" in edits && !(edits.price > 0)) return "Price must be a positive number.";
+  if ("title" in edits && !edits.title.trim()) return "Title cannot be empty.";
+  if ("title" in edits && edits.title.length > 200) return "Title must be at most 200 characters.";
+  if ("bullets" in edits && !edits.bullets.length) return "Keep at least one bullet.";
+  return null;
+}
+
+async function decide(action) {
+  const edits = action === "approve" ? collectEdits() : {};
+  const problem = editProblem(edits);
+  if (problem) {
+    $("#changes .banner.error.input")?.remove();
+    $("#changes").prepend(el("div", { class: "banner error input", text: problem }));
+    return;
+  }
+  const body = Object.keys(edits).length ? { action: "edit", changes: edits } : { action };
+  for (const b of document.querySelectorAll("#changes button")) b.disabled = true;
+  try {
+    const res = await fetch(`/api/reviews/${review.threadId}/decision`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(formatDetail(data.detail));
+    const step = steps.find((s) => s.node === "human_review");
+    if (data.status === "saved") {
+      step.state = "done"; step.note = body.action === "edit" ? "Approved with your edits" : "Approved";
+      renderSteps();
+      $("#changes").replaceChildren(
+        el("div", { class: "banner ok" }, "Saved through the MCP tool save_listing to ", el("code", { text: data.saved_path })),
+        el("h3", { text: "Saved listing" }), listingCard(data.listing));
+    } else {
+      step.state = "done"; step.note = "Rejected"; renderSteps();
+      $("#changes").replaceChildren(el("div", { class: "banner info", text: "Rejected. Nothing was saved." }));
+    }
+  } catch (err) {
+    for (const b of document.querySelectorAll("#changes button")) b.disabled = false;
+    $("#changes").prepend(el("div", { class: "banner error", text: err.message }));
+  }
+}
+
+function formatDetail(detail) {
+  if (Array.isArray(detail)) return detail.map((d) => `${d.loc.slice(-1)[0]}: ${d.msg}`).join("; ");
+  return detail || "Request failed";
+}
+
+init().catch((err) => { $("#mode").textContent = "API not reachable"; console.error(err); });
+</script>
+</body>
+</html>

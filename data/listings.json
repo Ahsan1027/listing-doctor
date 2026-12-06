@@ -1,0 +1,122 @@
+[
+  {
+    "id": "L001",
+    "title": "BEST SELLER!!! Stainless Steel Water Bottle 1L - FREE SHIPPING - Keeps Cold 24h",
+    "category": "Kitchen",
+    "price": 39.99,
+    "bullets": [
+      "Double wall vacuum insulation keeps drinks cold for 24 hours",
+      "Leak proof lid",
+      "#1 water bottle on the market"
+    ],
+    "description": "The best bottle you will ever buy. Order now and get free shipping!"
+  },
+  {
+    "id": "L002",
+    "title": "Northpeak Bamboo Cutting Board Set, 3 Pieces, With Juice Groove",
+    "category": "Kitchen",
+    "price": 24.99,
+    "bullets": [
+      "Set of 3 boards: small, medium and large",
+      "Deep juice groove catches liquids",
+      "Made from natural bamboo"
+    ],
+    "description": "A simple set of bamboo boards for everyday cooking."
+  },
+  {
+    "id": "L003",
+    "title": "Antibacterial Yoga Mat Kills 99.9% of Germs Non Slip 6mm",
+    "category": "Sports",
+    "price": 19.99,
+    "bullets": [
+      "Kills germs and bacteria on contact",
+      "6mm thick for joint comfort",
+      "Non slip texture on both sides"
+    ],
+    "description": "Stay safe from germs while you work out."
+  },
+  {
+    "id": "L004",
+    "title": "Glowly Vitamin C Serum Cures Acne and Removes Wrinkles in 7 Days",
+    "category": "Beauty",
+    "price": 12.5,
+    "bullets": [
+      "Cures acne fast",
+      "FDA approved formula",
+      "Removes wrinkles in one week"
+    ],
+    "description": "Doctors recommend this serum. Guaranteed results or your money back."
+  },
+  {
+    "id": "L005",
+    "title": "Trailmate LED Headlamp, Rechargeable, 300 Lumens, Waterproof IPX4",
+    "category": "Outdoors",
+    "price": 64.0,
+    "bullets": [
+      "300 lumens with 4 light modes",
+      "USB-C rechargeable battery",
+      "IPX4 water resistant for rain"
+    ],
+    "description": "A light and bright headlamp for running, camping and hiking."
+  },
+  {
+    "id": "L006",
+    "title": "phone case phone case iphone 15 case cover case shockproof case clear case cheap",
+    "category": "Electronics",
+    "price": 9.99,
+    "bullets": [
+      "Fits iPhone 15",
+      "Clear back",
+      "Shock absorbing corners"
+    ],
+    "description": "Clear case for iPhone 15."
+  },
+  {
+    "id": "L007",
+    "title": "Pawfect Dog Chew Toy, Natural Rubber, For Medium Dogs",
+    "category": "Pet Supplies",
+    "price": 3.49,
+    "bullets": [
+      "Natural rubber, BPA free",
+      "Good for medium size dogs",
+      "Treat hole to keep dogs busy"
+    ],
+    "description": "A tough rubber chew toy for medium dogs."
+  },
+  {
+    "id": "L008",
+    "title": "Calmleaf Herbal Sleep Gummies Treats Insomnia and Anxiety - 60 Count",
+    "category": "Health",
+    "price": 22.0,
+    "bullets": [
+      "Treats insomnia naturally",
+      "Reduces anxiety",
+      "60 gummies per bottle"
+    ],
+    "description": "Better sleep tonight with our herbal gummies."
+  },
+  {
+    "id": "L009",
+    "title": "Deskora Adjustable Laptop Stand, Aluminum, Fits 10 to 16 Inch Laptops",
+    "category": "Office",
+    "price": 29.99,
+    "bullets": [
+      "Six height settings",
+      "Folds flat for travel",
+      "Aluminum body helps cooling"
+    ],
+    "description": "Raise your laptop to eye level and work in comfort."
+  },
+  {
+    "id": "L010",
+    "title": "Kids Toy Building Blocks 500 Pcs",
+    "category": "Toys",
+    "price": 18.99,
+    "bullets": [
+      "500 colorful pieces",
+      "Works with major brands",
+      "Great gift"
+    ],
+    "description": "Building blocks for kids."
+  }
+]

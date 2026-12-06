@@ -1,0 +1,49 @@
+[project]
+name = "listing-doctor"
+version = "0.2.0"
+description = "Multi-agent product listing reviewer: LangGraph supervisor, parallel agents, MCP tools, policy RAG, Claude structured outputs and human approval"
+readme = "README.md"
+license = "MIT"
+authors = [
+    { name = "ahsan", email = "ahsankhalid1027@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.17.0",
+    "fastapi>=0.165.2",
+    "langchain-core>=1.9.1",
+    "langchain-mcp-adapters>=0.3.2",
+    "langchain-text-splitters>=1.2.0",
+    "langgraph>=1.2.25",
+    "mcp>=1.30.0",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.2.4",
+    "rank-bm25>=0.2.2",
+    "uvicorn>=0.55.0",
+]
+
+[project.scripts]
+listing-doctor = "listing_doctor:main"
+listing-doctor-mcp = "listing_doctor.mcp_server:main"
+
+[build-system]
+requires = ["uv_build>=0.11.13,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]

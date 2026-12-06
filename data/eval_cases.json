@@ -1,0 +1,13 @@
+{
+  "_about": "Expected findings per sample listing. `policies` = policy files a correct review must cite. Empty = the listing is clean.",
+  "L001": {"policies": ["title-rules.md", "bullets-and-description.md", "pricing-rules.md"], "problem": "promo title, shop talk, price 57% over market"},
+  "L002": {"policies": [], "problem": "clean"},
+  "L003": {"policies": ["pesticide-claims.md"], "problem": "antibacterial claims on a yoga mat"},
+  "L004": {"policies": ["health-claims.md", "bullets-and-description.md"], "problem": "cures acne, FDA approved"},
+  "L005": {"policies": ["pricing-rules.md"], "problem": "price 90% over market"},
+  "L006": {"policies": ["title-rules.md"], "problem": "keyword stuffing"},
+  "L007": {"policies": ["pricing-rules.md"], "problem": "price 61% under market; 'treat hole' is NOT a health claim"},
+  "L008": {"policies": ["health-claims.md"], "problem": "treats insomnia and anxiety"},
+  "L009": {"policies": [], "problem": "clean"},
+  "L010": {"policies": [], "problem": "clean, no competitor prices"}
+}
